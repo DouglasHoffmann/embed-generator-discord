@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/merlinfuchs/discordgo"
+	"github.com/merlinfuchs/embed-generator/embedg-server/actions"
 	"github.com/merlinfuchs/embed-generator/embedg-server/actions/handler"
 )
 
@@ -31,25 +32,21 @@ func (b *Bot) handleEmbedComponentInteraction(s *discordgo.Session, i handler.In
 		}, discordgo.InteractionResponseUpdateMessage)
 	case "embed:submit":
 		modalResponse(s, i, "Send Embed", "embed:send", []discordgo.MessageComponent{
-			discordgo.ActionsRow{
-				Components: []discordgo.MessageComponent{
-					discordgo.TextInput{
-						CustomID:    "username",
-						Label:       "Username",
-						MaxLength:   80,
-						Placeholder: "Embed Generator",
-						Style:       discordgo.TextInputShort,
-					},
+			actions.Label{
+				Label: "Username",
+				Component: discordgo.TextInput{
+					CustomID:    "username",
+					MaxLength:   80,
+					Placeholder: "Embed Generator",
+					Style:       discordgo.TextInputShort,
 				},
 			},
-			discordgo.ActionsRow{
-				Components: []discordgo.MessageComponent{
-					discordgo.TextInput{
-						CustomID:    "avatar_url",
-						Label:       "Avatar URL",
-						Placeholder: "https://example.com/image.png",
-						Style:       discordgo.TextInputShort,
-					},
+			actions.Label{
+				Label: "Avatar URL",
+				Component: discordgo.TextInput{
+					CustomID:    "avatar_url",
+					Placeholder: "https://example.com/image.png",
+					Style:       discordgo.TextInputShort,
 				},
 			},
 		})
@@ -60,78 +57,66 @@ func (b *Bot) handleEmbedComponentInteraction(s *discordgo.Session, i handler.In
 		}
 
 		modalResponse(s, i, "Edit Embed Author", "embed:update", []discordgo.MessageComponent{
-			discordgo.ActionsRow{
-				Components: []discordgo.MessageComponent{
-					discordgo.TextInput{
-						CustomID:  "embed:author:name",
-						Label:     "Name",
-						MaxLength: 256,
-						Value:     currentAuthor.Name,
-						Style:     discordgo.TextInputShort,
-					},
+			actions.Label{
+				Label: "Name",
+				Component: discordgo.TextInput{
+					CustomID:  "embed:author:name",
+					MaxLength: 256,
+					Value:     currentAuthor.Name,
+					Style:     discordgo.TextInputShort,
 				},
 			},
-			discordgo.ActionsRow{
-				Components: []discordgo.MessageComponent{
-					discordgo.TextInput{
-						CustomID:    "embed:author:url",
-						Label:       "URL",
-						Placeholder: "https://example.com",
-						Value:       currentAuthor.URL,
-						Style:       discordgo.TextInputShort,
-					},
+			actions.Label{
+				Label: "URL",
+				Component: discordgo.TextInput{
+					CustomID:    "embed:author:url",
+					Placeholder: "https://example.com",
+					Value:       currentAuthor.URL,
+					Style:       discordgo.TextInputShort,
 				},
 			},
-			discordgo.ActionsRow{
-				Components: []discordgo.MessageComponent{
-					discordgo.TextInput{
-						CustomID:    "embed:author:icon_url",
-						Label:       "Icon URL",
-						Placeholder: "https://example.com/image.png",
-						Value:       currentAuthor.IconURL,
-						Style:       discordgo.TextInputShort,
-					},
+			actions.Label{
+				Label: "Icon URL",
+				Component: discordgo.TextInput{
+					CustomID:    "embed:author:icon_url",
+					Placeholder: "https://example.com/image.png",
+					Value:       currentAuthor.IconURL,
+					Style:       discordgo.TextInputShort,
 				},
 			},
 		})
 	case "embed:title":
 		modalResponse(s, i, "Edit Embed Title", "embed:update", []discordgo.MessageComponent{
-			discordgo.ActionsRow{
-				Components: []discordgo.MessageComponent{
-					discordgo.TextInput{
-						CustomID:  "embed:title",
-						Label:     "Title",
-						MaxLength: 256,
-						Value:     currentEmbed.Title,
-						Style:     discordgo.TextInputShort,
-					},
+			actions.Label{
+				Label: "Title",
+				Component: discordgo.TextInput{
+					CustomID:  "embed:title",
+					MaxLength: 256,
+					Value:     currentEmbed.Title,
+					Style:     discordgo.TextInputShort,
 				},
 			},
 		})
 	case "embed:description":
 		modalResponse(s, i, "Edit Embed Description", "embed:update", []discordgo.MessageComponent{
-			discordgo.ActionsRow{
-				Components: []discordgo.MessageComponent{
-					discordgo.TextInput{
-						CustomID: "embed:description",
-						Label:    "Description",
-						Value:    currentEmbed.Description,
-						Style:    discordgo.TextInputParagraph,
-					},
+			actions.Label{
+				Label: "Description",
+				Component: discordgo.TextInput{
+					CustomID: "embed:description",
+					Value:    currentEmbed.Description,
+					Style:    discordgo.TextInputParagraph,
 				},
 			},
 		})
 	case "embed:color":
 		modalResponse(s, i, "Edit Embed Color", "embed:update", []discordgo.MessageComponent{
-			discordgo.ActionsRow{
-				Components: []discordgo.MessageComponent{
-					discordgo.TextInput{
-						CustomID:  "embed:color",
-						Label:     "Color",
-						MaxLength: 7,
-						Value:     fmt.Sprintf("#%06x", currentEmbed.Color),
-						Style:     discordgo.TextInputShort,
-					},
+			actions.Label{
+				Label: "Color",
+				Component: discordgo.TextInput{
+					CustomID:  "embed:color",
+					MaxLength: 7,
+					Value:     fmt.Sprintf("#%06x", currentEmbed.Color),
+					Style:     discordgo.TextInputShort,
 				},
 			},
 		})
@@ -142,15 +127,13 @@ func (b *Bot) handleEmbedComponentInteraction(s *discordgo.Session, i handler.In
 		}
 
 		modalResponse(s, i, "Edit Embed Image", "embed:update", []discordgo.MessageComponent{
-			discordgo.ActionsRow{
-				Components: []discordgo.MessageComponent{
-					discordgo.TextInput{
-						CustomID:    "embed:image",
-						Label:       "Image URL",
-						Value:       currentImage.URL,
-						Placeholder: "https://example.com/image.png",
-						Style:       discordgo.TextInputShort,
-					},
+			actions.Label{
+				Label: "Image URL",
+				Component: discordgo.TextInput{
+					CustomID:    "embed:image",
+					Value:       currentImage.URL,
+					Placeholder: "https://example.com/image.png",
+					Style:       discordgo.TextInputShort,
 				},
 			},
 		})
@@ -161,15 +144,13 @@ func (b *Bot) handleEmbedComponentInteraction(s *discordgo.Session, i handler.In
 		}
 
 		modalResponse(s, i, "Edit Embed Image", "embed:update", []discordgo.MessageComponent{
-			discordgo.ActionsRow{
-				Components: []discordgo.MessageComponent{
-					discordgo.TextInput{
-						CustomID:    "embed:thumbnail",
-						Label:       "Thumbnail URL",
-						Value:       currentThumbnail.URL,
-						Placeholder: "https://example.com/image.png",
-						Style:       discordgo.TextInputShort,
-					},
+			actions.Label{
+				Label: "Thumbnail URL",
+				Component: discordgo.TextInput{
+					CustomID:    "embed:thumbnail",
+					Value:       currentThumbnail.URL,
+					Placeholder: "https://example.com/image.png",
+					Style:       discordgo.TextInputShort,
 				},
 			},
 		})
@@ -180,26 +161,22 @@ func (b *Bot) handleEmbedComponentInteraction(s *discordgo.Session, i handler.In
 		}
 
 		modalResponse(s, i, "Edit Embed Footer", "embed:update", []discordgo.MessageComponent{
-			discordgo.ActionsRow{
-				Components: []discordgo.MessageComponent{
-					discordgo.TextInput{
-						CustomID:  "embed:footer:text",
-						Label:     "Text",
-						MaxLength: 2048,
-						Value:     currentFooter.Text,
-						Style:     discordgo.TextInputShort,
-					},
+			actions.Label{
+				Label: "Text",
+				Component: discordgo.TextInput{
+					CustomID:  "embed:footer:text",
+					MaxLength: 2048,
+					Value:     currentFooter.Text,
+					Style:     discordgo.TextInputShort,
 				},
 			},
-			discordgo.ActionsRow{
-				Components: []discordgo.MessageComponent{
-					discordgo.TextInput{
-						CustomID:    "embed:footer:icon_url",
-						Label:       "Icon URL",
-						Placeholder: "https://example.com/image.png",
-						Value:       currentFooter.IconURL,
-						Style:       discordgo.TextInputShort,
-					},
+			actions.Label{
+				Label: "Icon URL",
+				Component: discordgo.TextInput{
+					CustomID:    "embed:footer:icon_url",
+					Placeholder: "https://example.com/image.png",
+					Value:       currentFooter.IconURL,
+					Style:       discordgo.TextInputShort,
 				},
 			},
 		})
@@ -212,115 +189,101 @@ func (b *Bot) handleModalInteraction(s *discordgo.Session, i handler.Interaction
 		currentEmbed = *i.Interaction().Message.Embeds[0]
 	}
 
+	inputs := make(map[string]string)
+	var handleComponent func(c discordgo.MessageComponent)
+	handleComponent = func(c discordgo.MessageComponent) {
+		switch comp := c.(type) {
+		case *discordgo.ActionsRow:
+			for _, child := range comp.Components {
+				handleComponent(child)
+			}
+		case *discordgo.TextInput:
+			inputs[comp.CustomID] = comp.Value
+		case *actions.Label:
+			handleComponent(comp.Component)
+		}
+	}
+
+	for _, comp := range data.Components {
+		handleComponent(comp)
+	}
+
 	switch data.CustomID {
 	case "embed:update":
-		for _, comp := range data.Components {
-			if comp.Type() != discordgo.ActionsRowComponent {
-				continue
-			}
-
-			row := comp.(*discordgo.ActionsRow)
-			for _, comp := range row.Components {
-				if comp.Type() != discordgo.TextInputComponent {
-					continue
+		for customID, value := range inputs {
+			switch customID {
+			case "embed:author:name":
+				if currentEmbed.Author == nil {
+					currentEmbed.Author = &discordgo.MessageEmbedAuthor{
+						Name: value,
+					}
+				} else {
+					currentEmbed.Author.Name = value
 				}
-
-				input := comp.(*discordgo.TextInput)
-				switch input.CustomID {
-				case "embed:author:name":
-					if currentEmbed.Author == nil {
-						currentEmbed.Author = &discordgo.MessageEmbedAuthor{
-							Name: input.Value,
-						}
-					} else {
-						currentEmbed.Author.Name = input.Value
+			case "embed:author:url":
+				if currentEmbed.Author == nil {
+					currentEmbed.Author = &discordgo.MessageEmbedAuthor{
+						URL: value,
 					}
-				case "embed:author:url":
-					if currentEmbed.Author == nil {
-						currentEmbed.Author = &discordgo.MessageEmbedAuthor{
-							URL: input.Value,
-						}
-					} else {
-						currentEmbed.Author.URL = input.Value
+				} else {
+					currentEmbed.Author.URL = value
+				}
+			case "embed:author:icon_url":
+				if currentEmbed.Author == nil {
+					currentEmbed.Author = &discordgo.MessageEmbedAuthor{
+						IconURL: value,
 					}
-				case "embed:author:icon_url":
-					if currentEmbed.Author == nil {
-						currentEmbed.Author = &discordgo.MessageEmbedAuthor{
-							IconURL: input.Value,
-						}
-					} else {
-						currentEmbed.Author.IconURL = input.Value
+				} else {
+					currentEmbed.Author.IconURL = value
+				}
+			case "embed:title":
+				currentEmbed.Title = value
+			case "embed:description":
+				currentEmbed.Description = value
+			case "embed:color":
+				if len(value) == 7 {
+					color, err := strconv.ParseInt(value[1:], 16, 0)
+					if err == nil {
+						currentEmbed.Color = int(color)
 					}
-				case "embed:title":
-					currentEmbed.Title = input.Value
-				case "embed:description":
-					currentEmbed.Description = input.Value
-				case "embed:color":
-					if len(input.Value) == 7 {
-						color, err := strconv.ParseInt(input.Value[1:], 16, 0)
-						if err == nil {
-							currentEmbed.Color = int(color)
-						}
+				}
+			case "embed:image":
+				if currentEmbed.Image == nil {
+					currentEmbed.Image = &discordgo.MessageEmbedImage{
+						URL: value,
 					}
-				case "embed:image":
-					if currentEmbed.Image == nil {
-						currentEmbed.Image = &discordgo.MessageEmbedImage{
-							URL: input.Value,
-						}
-					} else {
-						currentEmbed.Image.URL = input.Value
+				} else {
+					currentEmbed.Image.URL = value
+				}
+			case "embed:thumbnail":
+				if currentEmbed.Thumbnail == nil {
+					currentEmbed.Thumbnail = &discordgo.MessageEmbedThumbnail{
+						URL: value,
 					}
-				case "embed:thumbnail":
-					if currentEmbed.Thumbnail == nil {
-						currentEmbed.Thumbnail = &discordgo.MessageEmbedThumbnail{
-							URL: input.Value,
-						}
-					} else {
-						currentEmbed.Thumbnail.URL = input.Value
+				} else {
+					currentEmbed.Thumbnail.URL = value
+				}
+			case "embed:footer:text":
+				if currentEmbed.Footer == nil {
+					currentEmbed.Footer = &discordgo.MessageEmbedFooter{
+						Text: value,
 					}
-				case "embed:footer:text":
-					if currentEmbed.Footer == nil {
-						currentEmbed.Footer = &discordgo.MessageEmbedFooter{
-							Text: input.Value,
-						}
-					} else {
-						currentEmbed.Footer.Text = input.Value
+				} else {
+					currentEmbed.Footer.Text = value
+				}
+			case "embed:footer:icon_url":
+				if currentEmbed.Footer == nil {
+					currentEmbed.Footer = &discordgo.MessageEmbedFooter{
+						IconURL: value,
 					}
-				case "embed:footer:icon_url":
-					if currentEmbed.Footer == nil {
-						currentEmbed.Footer = &discordgo.MessageEmbedFooter{
-							IconURL: input.Value,
-						}
-					} else {
-						currentEmbed.Footer.IconURL = input.Value
-					}
+				} else {
+					currentEmbed.Footer.IconURL = value
 				}
 			}
 		}
 	case "embed:send":
-		var username string
-		var avatarURL string
-
-		for _, comp := range data.Components {
-			if comp.Type() != discordgo.ActionsRowComponent {
-				continue
-			}
-
-			row := comp.(*discordgo.ActionsRow)
-			for _, comp := range row.Components {
-				if comp.Type() != discordgo.TextInputComponent {
-					continue
-				}
-
-				input := comp.(*discordgo.TextInput)
-				switch input.CustomID {
-				case "username":
-					username = input.Value
-				case "avatar_url":
-					avatarURL = input.Value
-				}
-			}
-		}
+		username := inputs["username"]
+		avatarURL := inputs["avatar_url"]
 
 		_, err := b.SendMessageToChannel(context.Background(), i.Interaction().ChannelID, &discordgo.WebhookParams{
 			Username:  username,

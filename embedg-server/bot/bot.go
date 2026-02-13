@@ -66,7 +66,6 @@ func New(token string, pg *postgres.PostgresStore) (*Bot, error) {
 	b.AddHandler(onConnect)
 	b.AddHandler(onDisconnect)
 	b.AddHandler(onResumed)
-	b.AddHandler(b.onInteractionCreate)
 	b.AddHandler(b.onRawEvent)
 	b.AddHandler(b.onInterface)
 

@@ -95,6 +95,42 @@ func (m *ActionHandler) HandleActionInteraction(s *discordgo.Session, i Interact
 		}
 		rawActions = col.Actions
 		rawDerivedPerms = col.DerivedPermissions
+	} else if interaction.Type == discordgo.InteractionModalSubmit {
+		data := interaction.ModalSubmitData()
+
+		if !strings.HasPrefix(data.CustomID, "action:modal:") {
+			return nil
+		}
+
+		actionSetID := data.CustomID[13:]
+
+		// For modal submission, the message ID might be empty if it's from a slash command
+		var messageID string
+		if interaction.Message != nil {
+			messageID = interaction.Message.ID
+		}
+
+		if messageID != "" {
+			col, err := m.pg.Q.GetMessageActionSet(context.TODO(), pgmodel.GetMessageActionSetParams{
+				MessageID: messageID,
+				SetID:     actionSetID,
+			})
+			if err != nil {
+				if err == sql.ErrNoRows {
+					return nil
+				}
+
+				log.Error().Err(err).Msg("Failed to get message action set for modal")
+				return err
+			}
+			rawActions = col.Actions
+			rawDerivedPerms = col.DerivedPermissions
+		} else {
+			// It might be a custom command modal
+			// This is tricky because we don't have the command name here
+			// For now we only support modals from message components
+			return nil
+		}
 	} else {
 		return fmt.Errorf("invalid interaciont type")
 	}
@@ -488,6 +524,18 @@ func (m *ActionHandler) HandleActionInteraction(s *discordgo.Session, i Interact
 					}
 				}
 			}
+		case actions.ActionTypeOpenModal:
+			modalComponents, err := m.parser.ParseMessageComponents(action.ModalComponents, features.ComponentTypes)
+			if err != nil {
+				return fmt.Errorf("Invalid modal components: %w", err)
+			}
+
+			i.Respond(&discordgo.InteractionResponseData{
+				Title:      variables.FillString(action.ModalTitle),
+				CustomID:   "action:modal:" + action.TargetID,
+				Components: modalComponents,
+			}, discordgo.InteractionResponseModal)
+			return nil
 		}
 	}
 

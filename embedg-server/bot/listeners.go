@@ -7,6 +7,7 @@ import (
 	"fmt"
 
 	"github.com/merlinfuchs/discordgo"
+	"github.com/merlinfuchs/embed-generator/embedg-server/actions"
 	"github.com/merlinfuchs/embed-generator/embedg-server/actions/handler"
 	"github.com/rs/zerolog/log"
 )
@@ -71,6 +72,14 @@ func (b *Bot) onRawEvent(_ *discordgo.Session, e *discordgo.Event) {
 		}
 
 		b.HandleEntitlementEvent(entitlement)
+	} else if e.Type == "INTERACTION_CREATE" {
+		inner, err := actions.UnmarshalInteraction(e.RawData)
+		if err != nil {
+			log.Error().Err(err).Msg("Failed to unmarshal interaction from raw event")
+			return
+		}
+
+		b.onInteractionCreate(b.Session, &discordgo.InteractionCreate{Interaction: inner})
 	}
 }
 

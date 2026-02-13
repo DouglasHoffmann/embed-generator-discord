@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/merlinfuchs/discordgo"
+	"github.com/merlinfuchs/embed-generator/embedg-server/actions"
 )
 
 var standardDataMap = map[string]interface{}{}
@@ -45,6 +46,15 @@ func (d *InteractionData) Command() *CommandData {
 
 	data := d.i.ApplicationCommandData()
 	return NewCommandData(d.state, d.i.GuildID, &data)
+}
+
+func (d *InteractionData) Modal() *ModalData {
+	if d.i.Type != discordgo.InteractionModalSubmit {
+		return nil
+	}
+
+	data := d.i.ModalSubmitData()
+	return NewModalData(d.state, d.i.GuildID, data)
 }
 
 type UserData struct {
@@ -481,4 +491,54 @@ func (d *AttachmentData) ID() string {
 
 func (d *AttachmentData) URL() string {
 	return d.a.URL
+}
+
+type ModalData struct {
+	state   *discordgo.State
+	guildID string
+	d       discordgo.ModalSubmitInteractionData
+}
+
+func NewModalData(state *discordgo.State, guildID string, d discordgo.ModalSubmitInteractionData) *ModalData {
+	return &ModalData{
+		state:   state,
+		guildID: guildID,
+		d:       d,
+	}
+}
+
+func (d *ModalData) CustomID() string {
+	return d.d.CustomID
+}
+
+func (d *ModalData) Inputs() map[string]interface{} {
+	res := make(map[string]interface{})
+
+	var handleComponent func(c discordgo.MessageComponent)
+	handleComponent = func(c discordgo.MessageComponent) {
+		switch comp := c.(type) {
+		case *discordgo.ActionsRow:
+			for _, child := range comp.Components {
+				handleComponent(child)
+			}
+		case *discordgo.TextInput:
+			res[comp.CustomID] = comp.Value
+		case *actions.Label:
+			handleComponent(comp.Component)
+		case *actions.RadioGroup:
+			res[comp.CustomID] = comp.Value
+		case *actions.CheckboxGroup:
+			res[comp.CustomID] = comp.Values
+		case *actions.Checkbox:
+			res[comp.CustomID] = comp.Value
+		case *actions.FileUpload:
+			res[comp.CustomID] = comp.Values
+		}
+	}
+
+	for _, comp := range d.d.Components {
+		handleComponent(comp)
+	}
+
+	return res
 }

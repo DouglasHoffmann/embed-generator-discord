@@ -106,7 +106,7 @@ func New(pg *postgres.PostgresStore, bot *bot.Bot) *PremiumManager {
 	defaultPlanFeatures := model.PlanFeatures{
 		MaxSavedMessages:       25,
 		MaxActionsPerComponent: 2,
-		ComponentTypes:         []int{1, 2, 3},
+		ComponentTypes:         []int{1, 2, 3, 4, 9, 10, 11, 12, 13, 14, 17, 18, 19, 21, 22, 23},
 	}
 	for _, plan := range plans {
 		if plan.Default {

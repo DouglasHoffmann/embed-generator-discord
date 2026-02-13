@@ -205,6 +205,83 @@ func (m *ActionParser) ParseMessageComponent(data actions.ComponentWithActions, 
 		}
 
 		return c, nil
+	case discordgo.TextInputComponent:
+		return discordgo.TextInput{
+			CustomID:    "action:" + data.ActionSetID,
+			Label:       data.Label,
+			Style:       discordgo.TextInputStyle(data.Style),
+			Placeholder: data.Placeholder,
+			Value:       data.Value,
+			Required:    data.Required,
+			MinLength:   data.MinLength,
+			MaxLength:   data.MaxLength,
+		}, nil
+	case actions.LabelComponent:
+		if data.Component == nil {
+			return nil, errors.New("component is required for label component")
+		}
+
+		parsed, err := m.ParseMessageComponent(*data.Component, allowedComponentTypes)
+		if err != nil {
+			return nil, err
+		}
+
+		return actions.Label{
+			ID:          data.ID,
+			Label:       data.Label,
+			Description: data.Description,
+			Component:   parsed,
+		}, nil
+	case actions.FileUploadComponent:
+		return actions.FileUpload{
+			ID:        data.ID,
+			CustomID:  "action:" + data.ActionSetID,
+			MinValues: data.MinValues,
+			MaxValues: data.MaxValues,
+			Required:  data.Required,
+		}, nil
+	case actions.RadioGroupComponent:
+		options := make([]actions.RadioGroupOption, len(data.Options))
+		for x, option := range data.Options {
+			options[x] = actions.RadioGroupOption{
+				Label:       option.Label,
+				Value:       "action:" + option.ActionSetID,
+				Description: option.Description,
+				Default:     option.Default,
+			}
+		}
+
+		return actions.RadioGroup{
+			ID:       data.ID,
+			CustomID: "action:options:" + util.UniqueID(),
+			Options:  options,
+			Required: data.Required,
+		}, nil
+	case actions.CheckboxGroupComponent:
+		options := make([]actions.CheckboxGroupOption, len(data.Options))
+		for x, option := range data.Options {
+			options[x] = actions.CheckboxGroupOption{
+				Label:       option.Label,
+				Value:       "action:" + option.ActionSetID,
+				Description: option.Description,
+				Default:     option.Default,
+			}
+		}
+
+		return actions.CheckboxGroup{
+			ID:        data.ID,
+			CustomID:  "action:options:" + util.UniqueID(),
+			Options:   options,
+			MinValues: data.MinValues,
+			MaxValues: data.MaxValues,
+			Required:  data.Required,
+		}, nil
+	case actions.CheckboxComponent:
+		return actions.Checkbox{
+			ID:       data.ID,
+			CustomID: "action:" + data.ActionSetID,
+			Default:  data.Default,
+		}, nil
 	default:
 		return nil, errors.New("invalid component type")
 	}
@@ -372,6 +449,82 @@ func (m *ActionParser) UnparseMessageComponent(data discordgo.MessageComponent) 
 			Components:  components,
 			AccentColor: accentColor,
 			Spoiler:     c.Spoiler,
+		}, nil
+	case *discordgo.TextInput:
+		return actions.ComponentWithActions{
+			Type:        discordgo.TextInputComponent,
+			ActionSetID: strings.TrimPrefix(c.CustomID, "action:"),
+			Label:       c.Label,
+			Style:       discordgo.ButtonStyle(c.Style),
+			Placeholder: c.Placeholder,
+			Value:       c.Value,
+			Required:    c.Required,
+			MinLength:   c.MinLength,
+			MaxLength:   c.MaxLength,
+		}, nil
+	case *actions.Label:
+		parsed, err := m.UnparseMessageComponent(c.Component)
+		if err != nil {
+			return actions.ComponentWithActions{}, err
+		}
+		return actions.ComponentWithActions{
+			Type:        actions.LabelComponent,
+			ID:          c.ID,
+			Label:       c.Label,
+			Description: c.Description,
+			Component:   &parsed,
+		}, nil
+	case *actions.FileUpload:
+		return actions.ComponentWithActions{
+			Type:        actions.FileUploadComponent,
+			ID:          c.ID,
+			ActionSetID: strings.TrimPrefix(c.CustomID, "action:"),
+			MinValues:   c.MinValues,
+			MaxValues:   c.MaxValues,
+			Required:    c.Required,
+		}, nil
+	case *actions.RadioGroup:
+		options := make([]actions.ComponentSelectOptionWithActions, len(c.Options))
+		for x, option := range c.Options {
+			options[x] = actions.ComponentSelectOptionWithActions{
+				Label:       option.Label,
+				Description: option.Description,
+				Default:     option.Default,
+				ActionSetID: strings.TrimPrefix(option.Value, "action:"),
+			}
+		}
+		return actions.ComponentWithActions{
+			Type:        actions.RadioGroupComponent,
+			ID:          c.ID,
+			ActionSetID: strings.TrimPrefix(c.CustomID, "action:"),
+			Options:     options,
+			Required:    c.Required,
+		}, nil
+	case *actions.CheckboxGroup:
+		options := make([]actions.ComponentSelectOptionWithActions, len(c.Options))
+		for x, option := range c.Options {
+			options[x] = actions.ComponentSelectOptionWithActions{
+				Label:       option.Label,
+				Description: option.Description,
+				Default:     option.Default,
+				ActionSetID: strings.TrimPrefix(option.Value, "action:"),
+			}
+		}
+		return actions.ComponentWithActions{
+			Type:        actions.CheckboxGroupComponent,
+			ID:          c.ID,
+			ActionSetID: strings.TrimPrefix(c.CustomID, "action:"),
+			Options:     options,
+			MinValues:   c.MinValues,
+			MaxValues:   c.MaxValues,
+			Required:    c.Required,
+		}, nil
+	case *actions.Checkbox:
+		return actions.ComponentWithActions{
+			Type:        actions.CheckboxComponent,
+			ID:          c.ID,
+			ActionSetID: strings.TrimPrefix(c.CustomID, "action:"),
+			Default:     c.Default,
 		}, nil
 	default:
 		return actions.ComponentWithActions{}, fmt.Errorf("invalid component type: %T", c)
