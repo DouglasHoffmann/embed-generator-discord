@@ -9,6 +9,7 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/merlinfuchs/discordgo"
+	"github.com/merlinfuchs/embed-generator/embedg-server/actions"
 	"github.com/merlinfuchs/embed-generator/embedg-server/actions/handler"
 	"github.com/merlinfuchs/embed-generator/embedg-server/api/helpers"
 	"github.com/merlinfuchs/embed-generator/embedg-server/bot"
@@ -34,10 +35,11 @@ func (h *InteractionHandler) HandleBotInteraction(c *fiber.Ctx) error {
 	}
 
 	interaction := &discordgo.InteractionCreate{}
-	err := c.BodyParser(interaction)
+	inner, err := actions.UnmarshalInteraction(c.Body())
 	if err != nil {
 		return err
 	}
+	interaction.Interaction = inner
 
 	if interaction.Type == discordgo.InteractionPing {
 		return c.JSON(discordgo.InteractionResponse{

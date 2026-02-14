@@ -31,26 +31,34 @@ type ComponentWithActions struct {
 	// Action Row & Section & Container
 	Components []ComponentWithActions `json:"components,omitempty"`
 
-	// Button
+	// Button & TextInput & Label
 	Style       discordgo.ButtonStyle     `json:"style,omitempty"`
 	Label       string                    `json:"label,omitempty"`
 	Emoji       *discordgo.ComponentEmoji `json:"emoji,omitempty"`
 	URL         string                    `json:"url,omitempty"`
 	ActionSetID string                    `json:"action_set_id,omitempty"`
 
-	// Select Menu
+	// Select Menu & FileUpload & CheckboxGroup
 	Placeholder string                             `json:"placeholder,omitempty"`
 	MinValues   *int                               `json:"min_values,omitempty"`
 	MaxValues   int                                `json:"max_values,omitempty"`
 	Options     []ComponentSelectOptionWithActions `json:"options,omitempty"`
 
-	// Section
-	Accessory *ComponentWithActions `json:"accessory"`
+	// TextInput & RadioGroup & CheckboxGroup & Checkbox
+	Required  bool   `json:"required,omitempty"`
+	Value     string `json:"value,omitempty"`
+	Default   bool   `json:"default,omitempty"`
+	MinLength int    `json:"min_length,omitempty"`
+	MaxLength int    `json:"max_length,omitempty"`
+
+	// Section & Label
+	Accessory *ComponentWithActions `json:"accessory,omitempty"`
+	Component *ComponentWithActions `json:"component,omitempty"`
 
 	// Text Display
 	Content string `json:"content,omitempty"`
 
-	// Thumbnail
+	// Thumbnail & Label
 	Description string             `json:"description,omitempty"`
 	Media       *UnfurledMediaItem `json:"media,omitempty"`
 
@@ -99,6 +107,7 @@ const (
 	ActionTypeTextEdit             ActionType = 8
 	ActionTypeSavedMessageEdit     ActionType = 9
 	ActionTypePermissionCheck      ActionType = 10
+	ActionTypeOpenModal            ActionType = 11
 )
 
 type Action struct {
@@ -110,6 +119,10 @@ type Action struct {
 	DisableDefaultResponse bool       `json:"disable_default_response"`
 	Permissions            string     `json:"permissions"`
 	RoleIDs                []string   `json:"role_ids"`
+
+	// Open Modal
+	ModalTitle      string                 `json:"modal_title,omitempty"`
+	ModalComponents []ComponentWithActions `json:"modal_components,omitempty"`
 }
 
 type ActionSet struct {

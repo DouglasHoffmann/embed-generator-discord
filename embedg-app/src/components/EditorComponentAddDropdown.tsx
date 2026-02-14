@@ -120,6 +120,66 @@ export default function EditorComponentAddDropdown({
     });
   }
 
+  function addTextInput() {
+    setOpen(false);
+    addComponent({
+      id: getUniqueId(),
+      type: 4,
+      style: 1,
+    });
+  }
+
+  function addLabel() {
+    setOpen(false);
+    addComponent({
+      id: getUniqueId(),
+      type: 18,
+      label: "My Label",
+      component: {
+        id: getUniqueId(),
+        type: 4,
+        style: 1,
+      },
+    });
+  }
+
+  function addRadioGroup() {
+    setOpen(false);
+    addComponent({
+      id: getUniqueId(),
+      type: 21,
+      options: [
+        { label: "Option 1", value: "option1" },
+        { label: "Option 2", value: "option2" },
+      ],
+    });
+  }
+
+  function addCheckboxGroup() {
+    setOpen(false);
+    addComponent({
+      id: getUniqueId(),
+      type: 22,
+      options: [{ label: "Option 1", value: "option1" }],
+    });
+  }
+
+  function addCheckbox() {
+    setOpen(false);
+    addComponent({
+      id: getUniqueId(),
+      type: 23,
+    });
+  }
+
+  function addFileUpload() {
+    setOpen(false);
+    addComponent({
+      id: getUniqueId(),
+      type: 19,
+    });
+  }
+
   const componentTypes = [
     {
       label: "Button Row",
@@ -167,6 +227,36 @@ export default function EditorComponentAddDropdown({
       v2Only: true,
       rootOnly: true,
       handler: addContainer,
+    },
+    {
+      label: "Label",
+      type: 18,
+      handler: addLabel,
+    },
+    {
+      label: "Text Input",
+      type: 4,
+      handler: addTextInput,
+    },
+    {
+      label: "Radio Group",
+      type: 21,
+      handler: addRadioGroup,
+    },
+    {
+      label: "Checkbox Group",
+      type: 22,
+      handler: addCheckboxGroup,
+    },
+    {
+      label: "Checkbox",
+      type: 23,
+      handler: addCheckbox,
+    },
+    {
+      label: "File Upload",
+      type: 19,
+      handler: addFileUpload,
     },
   ].filter((c) => {
     if (c.v2Only && !componentsV2Enabled) return false;

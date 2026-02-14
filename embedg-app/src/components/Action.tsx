@@ -36,6 +36,8 @@ interface Props {
   setDisableDefaultResponse(p: boolean): void;
   setRoleIds(roleIds: string[]): void;
   setPermissions(permissions: string): void;
+  setModalTitle?: (title: string) => void;
+  setModalComponents?: (components: any[]) => void;
 }
 
 const actionTypes = {
@@ -49,6 +51,7 @@ const actionTypes = {
   3: "Add Role",
   4: "Remove Role",
   10: "Check Permissions",
+  11: "Open Modal",
 } as const;
 
 const actionDescriptions = {
@@ -62,6 +65,7 @@ const actionDescriptions = {
   8: "Edit the message with a new text message.",
   9: "Edit the message with a saved message.",
   10: "Check if the user has the required permissions and roles.",
+  11: "Open a modal with custom components.",
 } as const;
 
 export default function Action({
@@ -84,6 +88,8 @@ export default function Action({
   setDisableDefaultResponse,
   setRoleIds,
   setPermissions,
+  setModalTitle,
+  setModalComponents,
 }: Props) {
   const actionTypeGroup = useMemo(() => {
     switch (action.type) {
@@ -103,6 +109,8 @@ export default function Action({
         return "remove_role";
       case 10:
         return "check_permissions";
+      case 11:
+        return "open_modal";
     }
   }, [action.type]);
 
@@ -125,6 +133,9 @@ export default function Action({
         break;
       case "check_permissions":
         setType(10);
+        break;
+      case "open_modal":
+        setType(11);
         break;
     }
   }
@@ -234,6 +245,7 @@ export default function Action({
                   <option value="add_role">Add Role</option>
                   <option value="remove_role">Remove Role</option>
                   <option value="check_permissions">Check Permissions</option>
+                  <option value="open_modal">Open Modal</option>
                 </select>
               </div>
               {(actionTypeGroup === "text_response" ||
@@ -352,6 +364,19 @@ export default function Action({
                   controls={true}
                 />
               )}
+            </>
+          ) : action.type === 11 ? (
+            <>
+              <EditorInput
+                label="Modal Title"
+                type="text"
+                value={(action as any).modal_title || ""}
+                onChange={(v) => setModalTitle?.(v)}
+              />
+              <div className="text-orange-300 text-sm font-light">
+                Note: Editing modal components in the action editor is currently
+                under development.
+              </div>
             </>
           ) : null}
 

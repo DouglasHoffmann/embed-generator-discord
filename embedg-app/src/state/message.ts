@@ -301,6 +301,12 @@ export interface MessageStore extends Message {
   ) => void;
   setActionPermissions: (id: string, i: number, val: string) => void;
   setActionRoleIds: (id: string, i: number, val: string[]) => void;
+  setActionModalTitle: (id: string, i: number, title: string) => void;
+  setActionModalComponents: (
+    id: string,
+    i: number,
+    components: MessageComponent[]
+  ) => void;
 
   getComponentsV2Enabled: () => boolean;
   setComponentsV2Enabled: (enabled: boolean) => void;
@@ -761,13 +767,13 @@ export const createMessageStore = (key: string) =>
                   }
 
                   if (component.components) {
-                    for (const comp of component.components) {
+                    for (const comp of component.components as any[]) {
                       deleteComponent(comp);
                     }
                   }
 
                   if (component.options) {
-                    for (const option of component.options) {
+                    for (const option of component.options as any[]) {
                       deleteComponent(option);
                     }
                   }
@@ -790,7 +796,7 @@ export const createMessageStore = (key: string) =>
                   newComponent = {
                     id: getUniqueId(),
                     type: 1,
-                    components: component.components.map((comp) => {
+                    components: component.components.map((comp: any) => {
                       if (comp.type === 2) {
                         const actionId = getUniqueId().toString();
                         state.actions[actionId] = { actions: [] };
@@ -798,7 +804,7 @@ export const createMessageStore = (key: string) =>
                       } else {
                         return {
                           ...comp,
-                          options: comp.options.map((option) => {
+                          options: comp.options.map((option: any) => {
                             const actionId = getUniqueId().toString();
                             state.actions[actionId] = { actions: [] };
                             return {
@@ -2065,6 +2071,14 @@ export const createMessageStore = (key: string) =>
                     role_ids: [],
                     disable_default_response: false,
                   };
+                } else if (type === 11) {
+                  actionSet.actions[i] = {
+                    type,
+                    id: action.id,
+                    target_id: getUniqueId().toString(),
+                    modal_title: "",
+                    modal_components: [],
+                  };
                 }
               }),
             setActionText: (id: string, i: number, text: string) =>
@@ -2103,16 +2117,16 @@ export const createMessageStore = (key: string) =>
               set((state) => {
                 const actionSet = state.actions[id];
                 const action = actionSet.actions[i];
-                if (action.type !== 10) {
-                  action.public = val;
+                if (action.type !== 10 && action.type !== 11) {
+                  (action as any).public = val;
                 }
               }),
             setActionAllowRoleMentions: (id: string, i: number, val: boolean) =>
               set((state) => {
                 const actionSet = state.actions[id];
                 const action = actionSet.actions[i];
-                if (action.type !== 10) {
-                  action.allow_role_mentions = val;
+                if (action.type !== 10 && action.type !== 11) {
+                  (action as any).allow_role_mentions = val;
                 }
               }),
             setActionDisableDefaultResponse: (
@@ -2146,6 +2160,22 @@ export const createMessageStore = (key: string) =>
                 const action = actionSet.actions[i];
                 if (action.type === 10) {
                   action.role_ids = val;
+                }
+              }),
+            setActionModalTitle: (id: string, i: number, title: string) =>
+              set((state) => {
+                const actionSet = state.actions[id];
+                const action = actionSet.actions[i];
+                if (action.type === 11) {
+                  (action as any).modal_title = title;
+                }
+              }),
+            setActionModalComponents: (id: string, i: number, components: any) =>
+              set((state) => {
+                const actionSet = state.actions[id];
+                const action = actionSet.actions[i];
+                if (action.type === 11) {
+                  (action as any).modal_components = components;
                 }
               }),
           }),

@@ -10,7 +10,7 @@ import Twemoji from "./Twemoji";
 import { useGuildBrandingQuery } from "../api/queries";
 import { getRelativeUrl } from "../util/url";
 
-const buttonColors = {
+const buttonColors: Record<number, string> = {
   1: "discord-button-primary",
   2: "discord-button-secondary",
   3: "discord-button-success",
@@ -236,10 +236,10 @@ export default function MessagePreview({ msg }: { msg: Message }) {
                 <div className="discord-attachments">
                   {sendMode === "channel" &&
                     msg.components
-                      .filter((row) => row.type === 1)
-                      .map((row) => (
+                      .filter((row: any) => row.type === 1)
+                      .map((row: any) => (
                         <div className="discord-action-row" key={row.id}>
-                          {row.components.map((comp) =>
+                          {row.components.map((comp: any) =>
                             comp.type === 2 ? (
                               comp.style === 5 ? (
                                 <a

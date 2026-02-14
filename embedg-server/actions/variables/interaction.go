@@ -2,8 +2,10 @@ package variables
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/merlinfuchs/discordgo"
+	"github.com/merlinfuchs/embed-generator/embedg-server/actions"
 )
 
 type InteractionVariables struct {
@@ -29,6 +31,11 @@ func (v *InteractionVariables) Get(keys ...string) *string {
 			return nil
 		}
 		return getFromCMD(v.interaction.ApplicationCommandData(), keys[1:]...)
+	case "modal":
+		if v.interaction.Type != discordgo.InteractionModalSubmit {
+			return nil
+		}
+		return getFromModal(v.interaction.ModalSubmitData(), keys[1:]...)
 	}
 
 	return nil
@@ -198,6 +205,56 @@ func getFromRole(r *discordgo.Role, keys ...string) *string {
 	}
 
 	return nil
+}
+
+func getFromModal(data discordgo.ModalSubmitInteractionData, keys ...string) *string {
+	if len(keys) < 2 || keys[0] != "inputs" {
+		return nil
+	}
+
+	customID := keys[1]
+
+	var findValue func(components []discordgo.MessageComponent) *string
+	findValue = func(components []discordgo.MessageComponent) *string {
+		for _, c := range components {
+			switch comp := c.(type) {
+			case *discordgo.ActionsRow:
+				if v := findValue(comp.Components); v != nil {
+					return v
+				}
+			case *discordgo.TextInput:
+				if comp.CustomID == customID {
+					return &comp.Value
+				}
+			case *actions.Label:
+				if v := findValue([]discordgo.MessageComponent{comp.Component}); v != nil {
+					return v
+				}
+			case *actions.RadioGroup:
+				if comp.CustomID == customID {
+					return &comp.Value
+				}
+			case *actions.CheckboxGroup:
+				if comp.CustomID == customID {
+					v := strings.Join(comp.Values, ", ")
+					return &v
+				}
+			case *actions.Checkbox:
+				if comp.CustomID == customID {
+					v := fmt.Sprintf("%t", comp.Value)
+					return &v
+				}
+			case *actions.FileUpload:
+				if comp.CustomID == customID {
+					v := strings.Join(comp.Values, ", ")
+					return &v
+				}
+			}
+		}
+		return nil
+	}
+
+	return findValue(data.Components)
 }
 
 func getFromAttachment(a *discordgo.MessageAttachment, keys ...string) *string {

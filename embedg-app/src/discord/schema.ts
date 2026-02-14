@@ -295,6 +295,95 @@ export type MessageComponentSelectMenu = z.infer<
   typeof componentSelectMenuSchema
 >;
 
+export const componentTextInputSchema = z.object({
+  id: uniqueIdSchema.default(() => getUniqueId()),
+  type: z.literal(4),
+  style: z.literal(1).or(z.literal(2)),
+  label: z.optional(z.string().max(45)),
+  placeholder: z.optional(z.string().max(100)),
+  value: z.optional(z.string().max(4000)),
+  required: z.optional(z.boolean()),
+  min_length: z.optional(z.number().min(0).max(4000)),
+  max_length: z.optional(z.number().min(1).max(4000)),
+  action_set_id: z.string().default(() => getUniqueId().toString()),
+});
+
+export type MessageComponentTextInput = z.infer<
+  typeof componentTextInputSchema
+>;
+
+export const componentRadioGroupOptionSchema = z.object({
+  label: z.string().max(100),
+  value: z.string().max(100),
+  description: z.optional(z.string().max(100)),
+  default: z.optional(z.boolean()),
+  action_set_id: z.string().default(() => getUniqueId().toString()),
+});
+
+export const componentRadioGroupSchema = z.object({
+  id: uniqueIdSchema.default(() => getUniqueId()),
+  type: z.literal(21),
+  options: z.array(componentRadioGroupOptionSchema).min(2).max(10),
+  required: z.optional(z.boolean()),
+});
+
+export type MessageComponentRadioGroup = z.infer<
+  typeof componentRadioGroupSchema
+>;
+
+export const componentCheckboxGroupOptionSchema = z.object({
+  label: z.string().max(100),
+  value: z.string().max(100),
+  description: z.optional(z.string().max(100)),
+  default: z.optional(z.boolean()),
+  action_set_id: z.string().default(() => getUniqueId().toString()),
+});
+
+export const componentCheckboxGroupSchema = z.object({
+  id: uniqueIdSchema.default(() => getUniqueId()),
+  type: z.literal(22),
+  options: z.array(componentCheckboxGroupOptionSchema).min(1).max(10),
+  min_values: z.optional(z.number().min(0).max(10)),
+  max_values: z.optional(z.number().min(1).max(10)),
+  required: z.optional(z.boolean()),
+});
+
+export type MessageComponentCheckboxGroup = z.infer<
+  typeof componentCheckboxGroupSchema
+>;
+
+export const componentCheckboxSchema = z.object({
+  id: uniqueIdSchema.default(() => getUniqueId()),
+  type: z.literal(23),
+  default: z.optional(z.boolean()),
+  action_set_id: z.string().default(() => getUniqueId().toString()),
+});
+
+export type MessageComponentCheckbox = z.infer<typeof componentCheckboxSchema>;
+
+export const componentFileUploadSchema = z.object({
+  id: uniqueIdSchema.default(() => getUniqueId()),
+  type: z.literal(19),
+  min_values: z.optional(z.number().min(0).max(10)),
+  max_values: z.optional(z.number().min(1).max(10)),
+  required: z.optional(z.boolean()),
+  action_set_id: z.string().default(() => getUniqueId().toString()),
+});
+
+export type MessageComponentFileUpload = z.infer<
+  typeof componentFileUploadSchema
+>;
+
+export const componentLabelSchema = z.object({
+  id: uniqueIdSchema.default(() => getUniqueId()),
+  type: z.literal(18),
+  label: z.string().max(45),
+  description: z.optional(z.string().max(100)),
+  component: z.lazy(() => componentSchema),
+});
+
+export type MessageComponentLabel = z.infer<typeof componentLabelSchema>;
+
 export const componentActionRowSchema = z.object({
   id: uniqueIdSchema.default(() => getUniqueId()),
   type: z.literal(1),
@@ -414,7 +503,7 @@ export type MessageComponentContainer = z.infer<
   typeof componentContainerSchema
 >;
 
-export const componentSchema = z.union([
+export const componentSchema: z.ZodType<any> = z.union([
   componentActionRowSchema,
   componentButtonSchema,
   componentSelectMenuSchema,
@@ -425,6 +514,12 @@ export const componentSchema = z.union([
   componentFileSchema,
   componentSeparatorSchema,
   componentContainerSchema,
+  componentTextInputSchema,
+  componentLabelSchema,
+  componentRadioGroupSchema,
+  componentCheckboxGroupSchema,
+  componentCheckboxSchema,
+  componentFileUploadSchema,
 ]);
 
 export type MessageComponent = z.infer<typeof componentSchema>;
@@ -473,6 +568,15 @@ export const messageActionSchema = z
       role_ids: z.array(z.string()),
       disable_default_response: z.literal(true),
       text: z.string().min(1).max(2000),
+    })
+  )
+  .or(
+    z.object({
+      type: z.literal(11), // open modal
+      id: uniqueIdSchema.default(() => getUniqueId()),
+      target_id: z.string().default(() => getUniqueId().toString()),
+      modal_title: z.string().min(1).max(45),
+      modal_components: z.array(z.lazy(() => componentSchema)).max(5),
     })
   );
 
